@@ -1054,6 +1054,7 @@ function App() {
       approvalMode: next.preferences.approvalMode,
       autoPlaytest: next.preferences.autoPlaytest,
       webSearch: next.preferences.webSearch,
+      ...(next.preferences.customInstructions ? { customInstructions: next.preferences.customInstructions } : {}),
       ...(() => {
         const instructions = projectInstructions(next, projectId);
         return instructions === undefined ? {} : { projectInstructions: instructions };

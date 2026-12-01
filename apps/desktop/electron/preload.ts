@@ -507,6 +507,10 @@ contextBridge.exposeInMainWorld("workbenchDesktop", {
       const value: unknown = await ipcRenderer.invoke("app:version");
       return isAppVersion(value) ? value : null;
     },
+    defaultAgentInstructions: async (): Promise<string | null> => {
+      const value: unknown = await ipcRenderer.invoke("app:default-agent-instructions");
+      return typeof value === "string" && value !== "" && value.length <= 128_010 ? value : null;
+    },
     whatsNew: async (): Promise<string | null> => {
       const value: unknown = await ipcRenderer.invoke("app:whats-new");
       return isAppVersion(value) ? value : null;

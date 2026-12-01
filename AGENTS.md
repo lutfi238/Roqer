@@ -188,9 +188,9 @@ The renderer is untrusted relative to the Electron main process.
 - Keep MCP, provider, filesystem, and secret handling in the main process.
 - Enforce approval policy in the runtime, not only in the interface.
 - Renderer text reaches the model on exactly one channel: the prompt, the
-  mid-run note (`shared/steer.ts`), and the project's instructions
-  (`shared/project-instructions.ts`), each bounded and visible to the user
-  where it is written. The project's instructions reach the model after
+  mid-run note (`shared/steer.ts`), and the user's global and project standing
+  instructions (`shared/project-instructions.ts`), each bounded and visible to
+  the user where it is written. Standing instructions reach the model after
   Roqer's own settings, labelled as the user's preferences, and they never
   change policy, which the runtime enforces. An answer to `ask_user` is an
   index into a host-controlled list, never text — the "none of these" option

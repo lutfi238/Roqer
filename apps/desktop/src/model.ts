@@ -127,6 +127,8 @@ export type Project = {
 };
 
 export type Preferences = {
+  /** User-written instructions shared across projects. An empty value sends nothing. */
+  customInstructions?: string;
   theme: Theme;
   approvalMode: ApprovalMode;
   autoPlaytest: boolean;
@@ -438,6 +440,7 @@ export function normalizeWorkspace(value: unknown, themeFallback: Theme = "dark"
 
   const rawPreferences = isRecord(value.preferences) ? value.preferences : {};
   const preferences: Preferences = {
+    ...(isProjectInstructions(rawPreferences.customInstructions) ? { customInstructions: rawPreferences.customInstructions } : {}),
     theme: isTheme(rawPreferences.theme) ? rawPreferences.theme : themeFallback,
     approvalMode: isApprovalMode(rawPreferences.approvalMode) ? rawPreferences.approvalMode : DEFAULT_APPROVAL_MODE,
     autoPlaytest: typeof rawPreferences.autoPlaytest === "boolean" ? rawPreferences.autoPlaytest : true,

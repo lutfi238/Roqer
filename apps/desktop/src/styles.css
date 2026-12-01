@@ -1046,6 +1046,15 @@ div.run-note-text > p, div.run-note-text > .user-quote { white-space: pre-wrap; 
    says it does (third-party text, so clamped) and the risk the user gives it. */
 .settings-field textarea { width: 100%; min-height: 64px; padding: 7px 10px; box-sizing: border-box; color: var(--ink); background: var(--surface-sunken); border: 1px solid var(--border); border-radius: 8px; outline: 0; resize: vertical; font: var(--weight-regular) 12px/1.5 "Geist Mono Variable", monospace; }
 .settings-field textarea:focus { background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.custom-instructions-editor, .custom-instructions-reference { padding: 14px 16px; }
+.custom-instructions-field { display: grid; gap: 8px; }
+.custom-instructions-field textarea { min-height: 152px; font: inherit; font-size: var(--type-body); line-height: 1.55; }
+.custom-instructions-field textarea[aria-invalid="true"] { border-color: var(--danger); }
+.custom-instructions-footer { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; }
+.custom-instructions-feedback { color: var(--muted); font-size: var(--type-meta); font-variant-numeric: tabular-nums; }
+.custom-instructions-feedback .custom-message { margin: 4px 0 0; }
+.custom-instructions-reference summary { color: var(--ink); font-size: var(--type-label); font-weight: var(--weight-medium); cursor: pointer; }
+.custom-instructions-reference pre { max-height: 320px; margin: 10px 0 0; padding: 12px; overflow: auto; color: var(--ink-secondary); background: var(--surface-sunken); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; font: var(--weight-regular) 12px/1.55 "Geist Mono Variable", monospace; }
 .settings-field > .custom-hint { grid-column: 2; color: var(--muted); font-size: var(--type-meta); }
 .settings-field > .mcp-secret-name { overflow: hidden; color: var(--ink-secondary); font: var(--weight-regular) 12px/1.4 "Geist Mono Variable", monospace; text-overflow: ellipsis; white-space: nowrap; }
 .settings-row-text > .mcp-tool-name { overflow: hidden; font: var(--weight-medium) 12px/1.4 "Geist Mono Variable", monospace; text-overflow: ellipsis; white-space: nowrap; }

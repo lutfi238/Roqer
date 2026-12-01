@@ -693,3 +693,11 @@ test("the model's reasoning shows unless the user turned it off, and a saved cho
   saved.preferences.showReasoning = false;
   assert.equal(normalizeWorkspace(saved).preferences.showReasoning, false);
 });
+
+test("saved global instructions survive workspace reload, and an empty or invalid value is omitted", () => {
+  const workspace = createInitialWorkspace();
+  const load = (customInstructions: unknown) => normalizeWorkspace({ ...workspace, preferences: { ...workspace.preferences, customInstructions } });
+  assert.equal(load("Use the built-in Studio tools.").preferences.customInstructions, "Use the built-in Studio tools.");
+  assert.equal(load("").preferences.customInstructions, undefined);
+  assert.equal(load("x".repeat(8001)).preferences.customInstructions, undefined);
+});

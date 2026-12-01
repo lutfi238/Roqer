@@ -583,6 +583,11 @@ export async function getStartupReleaseVersion(): Promise<string | null> {
   return window.workbenchDesktop?.app.whatsNew() ?? null;
 }
 
+/** Roqer's bundled rules, available for display without exposing bundle paths. */
+export async function getDefaultAgentInstructions(): Promise<string | null> {
+  return window.workbenchDesktop?.app.defaultAgentInstructions() ?? null;
+}
+
 /** The window's access to dictation, or undefined outside the desktop app. */
 export function dictationBridge(): NonNullable<Window["workbenchDesktop"]>["dictation"] | undefined {
   return window.workbenchDesktop?.dictation;

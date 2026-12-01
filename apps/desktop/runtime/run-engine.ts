@@ -122,6 +122,7 @@ export type PlannerContext = {
    * them after Roqer's own settings. Absent when the project has none.
    */
   projectInstructions?: string;
+  customInstructions?: string;
   signal: AbortSignal;
   /** Run a read or write tool. Policy and approval are applied by the engine. */
   call(tool: string, args: Record<string, unknown>): Promise<McpToolOutcome>;
@@ -538,6 +539,7 @@ export class RunSession {
       autoPlaytest: this.request.autoPlaytest,
       webSearch: this.request.webSearch === true,
       ...(this.request.projectInstructions === undefined ? {} : { projectInstructions: this.request.projectInstructions }),
+      ...(this.request.customInstructions === undefined ? {} : { customInstructions: this.request.customInstructions }),
       signal: this.abortController.signal,
       call: (tool, args) => this.callTool(tool, args),
       say: (text) => this.emit({ type: "message-delta", text }),

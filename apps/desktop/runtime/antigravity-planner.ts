@@ -93,13 +93,13 @@ const tokenCount = (value: unknown): number | undefined =>
  * prompt, so Roqer's instructions open the first message of a session; a kept
  * session already has them in its conversation.
  */
-function sessionInstructions(options: AntigravityPlannerOptions, autoPlaytest: boolean, webSearch = false, projectInstructions?: string): string {
+function sessionInstructions(options: AntigravityPlannerOptions, autoPlaytest: boolean, webSearch = false, projectInstructions?: string, customInstructions?: string): string {
   return [
     "<system-instructions>",
     options.agent.systemInstructions,
     "</system-instructions>",
     "<developer-instructions>",
-    runDeveloperInstructions(options.agent.developerInstructions, autoPlaytest, webSearch, projectInstructions),
+    runDeveloperInstructions(options.agent.developerInstructions, autoPlaytest, webSearch, projectInstructions, customInstructions),
     webSearch
       ? `In this session your tools are the "${ANTIGRAVITY_MCP_SERVER_NAME}" MCP server's tools, called through call_mcp_tool, and Antigravity's own web search. Its other built-in tools (shell commands, file edits, reading a page by URL, browser, subagents) are turned off and every call to one is refused. Work in Roblox Studio only through the "${ANTIGRAVITY_MCP_SERVER_NAME}" tools.`
       : `In this session your tools are the "${ANTIGRAVITY_MCP_SERVER_NAME}" MCP server's tools, called through call_mcp_tool. Antigravity's own built-in tools (shell commands, file edits, web search, browser, subagents) are turned off and every call to one is refused. Work in Roblox Studio only through the "${ANTIGRAVITY_MCP_SERVER_NAME}" tools.`,
@@ -430,7 +430,7 @@ export class AntigravitySession {
  */
 function sessionKey(
   options: AntigravityPlannerOptions,
-  { autoPlaytest, instanceId, webSearch, projectInstructions }: Pick<PlannerContext, "autoPlaytest" | "instanceId" | "webSearch" | "projectInstructions">,
+  { autoPlaytest, instanceId, webSearch, projectInstructions, customInstructions }: Pick<PlannerContext, "autoPlaytest" | "instanceId" | "webSearch" | "projectInstructions" | "customInstructions">,
 ): string {
   return JSON.stringify([
     instanceId, options.model, autoPlaytest,
@@ -440,6 +440,7 @@ function sessionKey(
     // edit starts a new one. None adds nothing, so a key from before they
     // existed still matches.
     ...(projectInstructions === undefined ? [] : [projectInstructions]),
+    ...(customInstructions === undefined ? [] : [{ customInstructions }]),
   ]);
 }
 
@@ -662,7 +663,7 @@ export function createAntigravityPlanner(options: AntigravityPlannerOptions): Pl
         if (settled) return await completion.promise;
         const prompt = resumed
           ? buildFollowUpPrompt(context.conversation, context.prompt, (name) => skills.isLoaded(name))
-          : `${sessionInstructions(options, context.autoPlaytest, context.webSearch, context.projectInstructions)}\n\n${buildConversationPrompt(context.conversation, context.prompt)}`;
+          : `${sessionInstructions(options, context.autoPlaytest, context.webSearch, context.projectInstructions, context.customInstructions)}\n\n${buildConversationPrompt(context.conversation, context.prompt)}`;
         session.writeUserMessage(attachments === "" ? prompt : `${prompt}\n\n${attachments}`);
 
         return await completion.promise;

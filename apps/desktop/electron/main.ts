@@ -2381,7 +2381,7 @@ function parseStartRequest(value: unknown): RunStartRequest | null {
   if (!isRecord(value)) return null;
   const {
     projectId, chatId, prompt, conversation, approvalMode, autoPlaytest, endpoint, instanceId, provider, model, effort, startId, attachmentIds,
-    includeSelection, webSearch, projectInstructions: rawProjectInstructions,
+    includeSelection, webSearch, projectInstructions: rawProjectInstructions, customInstructions,
   } = value;
   if (typeof projectId !== "string" || projectId === "" || projectId.length > 1_000) return null;
   if (typeof chatId !== "string" || chatId === "" || chatId.length > 1_000) return null;
@@ -2395,6 +2395,7 @@ function parseStartRequest(value: unknown): RunStartRequest | null {
   // other than what the user sees in the project's settings.
   if (rawProjectInstructions !== undefined && !isProjectInstructions(rawProjectInstructions)) return null;
   const projectInstructions = rawProjectInstructions;
+  if (customInstructions !== undefined && !isProjectInstructions(customInstructions)) return null;
   if (!isConversationContext(conversation)) return null;
   if (!APPROVAL_MODES.includes(approvalMode as ApprovalMode)) return null;
   if (typeof autoPlaytest !== "boolean") return null;
@@ -2420,6 +2421,7 @@ function parseStartRequest(value: unknown): RunStartRequest | null {
     includeSelection,
     webSearch,
     ...(projectInstructions === undefined ? {} : { projectInstructions }),
+    ...(customInstructions === undefined ? {} : { customInstructions }),
   };
 }
 
@@ -3390,6 +3392,11 @@ app.whenReady().then(async () => {
   ipcMain.handle("app:version", (event) => {
     if (!isTrusted(event.sender)) throw new Error("This window may not read the app version.");
     return app.getVersion();
+  });
+  ipcMain.handle("app:default-agent-instructions", async (event) => {
+    if (!isTrusted(event.sender)) throw new Error("This window may not read the bundled agent instructions.");
+    const { definition } = await clientAgentRuntime();
+    return `${definition.systemInstructions}\n\n${definition.developerInstructions}`;
   });
   // A second window opened by the same process should not replay this notice.
   let startupReleaseVersion: string | null = null;

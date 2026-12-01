@@ -6,20 +6,33 @@ import { studioToolGuide } from "./studio-tools";
  *
  * These are developer instructions rather than transcript text: the renderer
  * cannot impersonate them, and every provider receives the same policy. The
- * one part the user wrote, the project's instructions, comes after them in a
- * block of its own that says so (see `projectInstructionsBlock`). The
+ * user-written global and project preferences come after them, in separate
+ * labelled blocks. The
  * Studio tool's guide rides here because a tool description is cut short by
  * Claude Code (see `MAX_TOOL_DESCRIPTION_CHARS`).
  */
-export function runDeveloperInstructions(base: string, autoPlaytest: boolean, webSearch = false, projectInstructions?: string): string {
+export function runDeveloperInstructions(base: string, autoPlaytest: boolean, webSearch = false, projectInstructions?: string, customInstructions?: string): string {
   const playtestSetting = autoPlaytest
     ? "Automatic playtesting is enabled for this run. After a change that benefits from runtime verification, run the smallest useful playtest, inspect observable evidence, and stop it before replying."
     : "Automatic playtesting is disabled for this run. Do not start a playtest merely for automatic verification; start one only when the user explicitly asks for testing or the request cannot be completed truthfully without runtime evidence.";
   const searchSetting = webSearch ? WEB_SEARCH_ON : WEB_SEARCH_OFF;
 
   const settings = `${base}\n\n<roblox-studio-tool>\n${studioToolGuide()}\n</roblox-studio-tool>\n\n<run-settings>\n${playtestSetting}\n${searchSetting}\n${USER_LINKS}\n</run-settings>`;
-  const project = projectInstructionsBlock(projectInstructions);
-  return project === null ? settings : `${settings}\n\n${project}`;
+  return [settings, customInstructionsBlock(customInstructions), projectInstructionsBlock(projectInstructions)]
+    .filter((block) => block !== null).join("\n\n");
+}
+
+function customInstructionsBlock(value: string | undefined): string | null {
+  const text = normalizeProjectInstructions(value);
+  if (text === null) return null;
+  const defused = text.replace(/<(\/?(?:custom-instructions|project-instructions|system-instructions|developer-instructions|run-settings|roblox-studio-tool)\b)/gi, "<\\$1");
+  return [
+    "<custom-instructions>",
+    "The user wrote these preferences in Roqer Settings for all projects. They have the authority of user preferences. Follow Roqer's built-in rules and approvals. The current message and more specific project instructions take precedence.",
+    "",
+    defused,
+    "</custom-instructions>",
+  ].join("\n");
 }
 
 /**

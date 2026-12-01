@@ -1,4 +1,4 @@
-import { Box, ChevronLeft, ChevronRight, Cpu, Gamepad2, ImageIcon, Moon, Plug, Plus, SlidersHorizontal, Sparkles, Sun, X, type LucideIcon } from "lucide-react";
+import { Box, ChevronLeft, ChevronRight, Cpu, Gamepad2, ImageIcon, Moon, Plug, Plus, ScrollText, SlidersHorizontal, Sparkles, Sun, X, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { appVersionDetail, type AppUpdateState } from "../shared/app-update";
@@ -24,6 +24,7 @@ import { planUsageView, USAGE_SCOPES } from "./plan-usage";
 import { PlanUsageList } from "./plan-usage-list";
 import { SettingsGroup, SettingsRow, SettingsSwitch } from "./settings-parts";
 import { DictationSettings } from "./dictation-settings";
+import { CustomInstructionsSettings } from "./custom-instructions-settings";
 import { WhatsNewChanges } from "./whats-new";
 
 /**
@@ -39,7 +40,7 @@ import { WhatsNewChanges } from "./whats-new";
  * beside the model. This page only says what is available to choose from.
  */
 
-export type SettingsSectionId = "models" | "roblox" | "blender" | "images" | "mcp" | "app" | "whats-new";
+export type SettingsSectionId = "models" | "roblox" | "blender" | "images" | "mcp" | "instructions" | "app" | "whats-new";
 
 const SECTIONS: ReadonlyArray<{ id: SettingsSectionId; label: string; icon: LucideIcon }> = [
   { id: "models", label: "Models", icon: Cpu },
@@ -47,6 +48,7 @@ const SECTIONS: ReadonlyArray<{ id: SettingsSectionId; label: string; icon: Luci
   { id: "blender", label: "Blender", icon: Box },
   { id: "images", label: "Images", icon: ImageIcon },
   { id: "mcp", label: "MCP servers", icon: Plug },
+  { id: "instructions", label: "Custom Instructions", icon: ScrollText },
   { id: "app", label: "App", icon: SlidersHorizontal },
   { id: "whats-new", label: "What’s New", icon: Sparkles },
 ];
@@ -96,7 +98,7 @@ export function SettingsPage({ leaving = false, preferences, studioStatus, updat
   const [section, setSection] = useState<SettingsSectionId>("models");
   const [endpoint, setEndpoint] = useState<EndpointView | null>(null);
   const [mcpServer, setMcpServer] = useState<McpServerVisit | null>(null);
-  /** Whether the open endpoint or MCP server page holds unsaved changes. */
+  /** Whether the open settings editor holds unsaved changes. */
   const [pageDirty, setPageDirty] = useState(false);
   const [pendingLeave, setPendingLeave] = useState<(() => void) | null>(null);
   const endpoints = useCustomConnections();
@@ -111,7 +113,7 @@ export function SettingsPage({ leaving = false, preferences, studioStatus, updat
     return () => { cancelled = true; };
   }, []);
 
-  /** Leave the endpoint or server page, asking first when it holds unsaved changes. */
+  /** Leave the current settings editor, asking first when it holds unsaved changes. */
   const guarded = useCallback((leave: () => void) => {
     if (pageDirty) setPendingLeave(() => leave);
     else leave();
@@ -133,11 +135,14 @@ export function SettingsPage({ leaving = false, preferences, studioStatus, updat
     mainRef.current?.scrollTo({ top: 0 });
   }, [section, endpoint, mcpServer]);
 
-  const openSection = (next: SettingsSectionId) => guarded(() => {
-    setSection(next);
-    setEndpoint(null);
-    setMcpServer(null);
-  });
+  const openSection = (next: SettingsSectionId) => {
+    if (next === "instructions" && section === next) return;
+    guarded(() => {
+      setSection(next);
+      setEndpoint(null);
+      setMcpServer(null);
+    });
+  };
 
   const editing = endpoint?.id === undefined
     ? undefined
@@ -238,6 +243,15 @@ export function SettingsPage({ leaving = false, preferences, studioStatus, updat
           onDirtyChange={setPageDirty}
         />}
 
+        {section === "instructions" && <>
+          <PageHead title="Custom Instructions" lede="Set preferences for new runs across all projects. Project instructions take priority when they conflict. Roqer’s built-in rules apply to every run." />
+          <CustomInstructionsSettings
+            value={preferences.customInstructions ?? ""}
+            onSave={(customInstructions) => onPreferences({ customInstructions })}
+            onDirtyChange={setPageDirty}
+          />
+        </>}
+
         {section === "whats-new" && <>
           <PageHead title="What’s New" lede={appVersion === null ? undefined : `Roqer ${appVersion}`} />
           {releaseNotes === undefined
@@ -297,7 +311,7 @@ export function SettingsPage({ leaving = false, preferences, studioStatus, updat
     </main>
 
     {pendingLeave !== null && <LeaveConfirm
-      subject={section === "mcp" ? "This server" : "This endpoint"}
+      subject={section === "mcp" ? "This server" : section === "instructions" ? "Your instructions" : "This endpoint"}
       onStay={() => setPendingLeave(null)}
       onLeave={() => {
         const leave = pendingLeave;
@@ -509,7 +523,7 @@ function LeaveConfirm({ subject, onStay, onLeave }: { subject: string; onStay: (
   return <div className="modal-backdrop" role="presentation" onMouseDown={onStay}>
     <div className="name-modal" role="alertdialog" aria-modal="true" aria-label="Discard changes?" onMouseDown={(event) => event.stopPropagation()}>
       <div className="modal-header"><div><h2>Discard changes?</h2></div><button type="button" className="icon-button" onClick={onStay} aria-label="Keep editing"><X size={19} /></button></div>
-      <p>{subject} has changes that are not saved yet.</p>
+      <p>You have unsaved changes in {subject.toLowerCase()}.</p>
       <div className="modal-actions">
         <button type="button" className="secondary-action" autoFocus onClick={onStay}>Keep editing</button>
         <button type="button" className="danger-action" onClick={onLeave}>Discard</button>

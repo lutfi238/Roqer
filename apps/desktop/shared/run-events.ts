@@ -51,6 +51,8 @@ export type RunRequest = {
    * has none.
    */
   projectInstructions?: string;
+  /** Normalized user instructions shared by all projects. */
+  customInstructions?: string;
   /** Loopback MCP endpoint, e.g. http://127.0.0.1:58741 */
   endpoint: string;
   /** Studio instance to target, or null to let the server resolve a default. */

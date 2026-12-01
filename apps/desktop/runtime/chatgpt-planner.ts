@@ -394,7 +394,7 @@ export type CodexThreadStore = ProviderSessionStore<CodexThread>;
  */
 function threadKey(
   options: ChatGptPlannerOptions,
-  { autoPlaytest, instanceId, webSearch, projectInstructions }: Pick<PlannerContext, "autoPlaytest" | "instanceId" | "webSearch" | "projectInstructions">,
+  { autoPlaytest, instanceId, webSearch, projectInstructions, customInstructions }: Pick<PlannerContext, "autoPlaytest" | "instanceId" | "webSearch" | "projectInstructions" | "customInstructions">,
 ): string {
   return JSON.stringify([
     instanceId, autoPlaytest, options.agent.id, options.agent.version, options.blender === true, options.referenceClips === true,
@@ -403,10 +403,11 @@ function threadKey(
     // edit starts a new one. None adds nothing, so a key from before they
     // existed still matches.
     ...(projectInstructions === undefined ? [] : [projectInstructions]),
+    ...(customInstructions === undefined ? [] : [{ customInstructions }]),
   ]);
 }
 
-async function startThread(options: ChatGptPlannerOptions, autoPlaytest: boolean, webSearch = false, projectInstructions?: string): Promise<string> {
+async function startThread(options: ChatGptPlannerOptions, autoPlaytest: boolean, webSearch = false, projectInstructions?: string, customInstructions?: string): Promise<string> {
   const started = await options.appServer.request("thread/start", {
     model: options.model,
     modelProvider: "openai",
@@ -417,7 +418,7 @@ async function startThread(options: ChatGptPlannerOptions, autoPlaytest: boolean
     ephemeral: true,
     serviceName: "studio_workbench",
     baseInstructions: options.agent.systemInstructions,
-    developerInstructions: runDeveloperInstructions(options.agent.developerInstructions, autoPlaytest, webSearch, projectInstructions),
+    developerInstructions: runDeveloperInstructions(options.agent.developerInstructions, autoPlaytest, webSearch, projectInstructions, customInstructions),
     // The app server starts with web search disabled for every thread (see
     // CODEX_LOCKDOWN_ARGS); a chat the user turned it on for asks for it on
     // its own thread. A Codex that takes no per-thread override leaves the
@@ -472,7 +473,7 @@ export function createChatGptPlanner(options: ChatGptPlannerOptions): Planner {
         ? kept
         : undefined;
       const resumed = current !== undefined;
-      const threadId = current !== undefined ? current.threadId : await startThread(options, context.autoPlaytest, context.webSearch, context.projectInstructions);
+      const threadId = current !== undefined ? current.threadId : await startThread(options, context.autoPlaytest, context.webSearch, context.projectInstructions, context.customInstructions);
       checkCancelled();
 
       const completion = deferred<{ status: string; summary: string }>();

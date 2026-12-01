@@ -6,6 +6,19 @@ export type ReleaseNotes = Readonly<{
 /** Add a matching entry here when shipping a desktop version with release notes. */
 const RELEASE_NOTES: readonly ReleaseNotes[] = [
   {
+    version: "0.3.4-lutfi.1",
+    changes: [
+      {
+        title: "Custom Instructions in Settings",
+        detail: "Read Roqer's built-in instructions and save personal preferences for new runs across all projects.",
+      },
+      {
+        title: "Clearer instructions for calling tools",
+        detail: "Roqer explains when to use its built-in Studio and image tools and when to call a separately configured MCP server.",
+      },
+    ],
+  },
+  {
     version: "0.3.3-lutfi.1",
     changes: [
       {

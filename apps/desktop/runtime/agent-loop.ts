@@ -625,7 +625,7 @@ export function createAgentLoopPlanner(options: AgentLoopPlannerOptions): Planne
         // Built for each run and sent with every turn, so an edit to the
         // project's instructions applies to the next run without a new
         // conversation; the session key leaves them out.
-        developer: runDeveloperInstructions(options.agent.developerInstructions, context.autoPlaytest, context.webSearch, context.projectInstructions),
+        developer: runDeveloperInstructions(options.agent.developerInstructions, context.autoPlaytest, context.webSearch, context.projectInstructions, context.customInstructions),
       };
       if (!acceptsImages && context.images.length > 0) {
         context.status(
